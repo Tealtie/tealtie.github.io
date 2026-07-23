@@ -1,4 +1,4 @@
- * {
+        * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -12,7 +12,6 @@
             overflow-x: hidden;
         }
 
-        /* SCROLL GRADIENT OVERLAY */
         .scroll-gradient {
             position: fixed;
             inset: 0;
@@ -28,7 +27,6 @@
             transition: opacity 0.1s linear;
         }
 
-        /* NAV BAR */
         nav {
             position: sticky;
             top: 0;
@@ -65,7 +63,6 @@
             opacity: 1;
         }
 
-        /* HERO */
         #hero {
             background-color: rgba(0, 0, 0, 1);
             transition: background-color 0.1s linear;            min-height: 90vh;
@@ -99,6 +96,8 @@
 
         .hero-btn {
             margin-top: 40px;
+            margin-right: 1px;
+            margin-left: 1px;
             padding: 14px 36px;
             border-radius: 30px;
             background: #fff;
@@ -119,7 +118,6 @@
             opacity: 0.9;
         }
 
-        /* SECTIONS */
         section {
             padding: 90px 15%;
         }
@@ -152,8 +150,7 @@
             opacity: 0.85;
         }
 
-        /* DISCORD */
-        #discord {
+        #projects {
             background-color: #000;
             border: 1px solid #222;
             border-radius: 18px;
@@ -162,7 +159,6 @@
             padding: 60px;
         }
 
-        /* FOOTER */
         footer {
             background-color: #000;
             text-align: center;
@@ -180,7 +176,6 @@
             opacity: 0.8;
         }
 
-        /* ANIMATIONS */
         @keyframes slideUp {
             to {
                 opacity: 1;
@@ -193,7 +188,6 @@
             to { opacity: 1; }
         }
 
-        /* RESPONSIVE */
         @media (max-width: 900px) {
             nav {
                 flex-direction: column;

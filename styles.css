@@ -1,9 +1,9 @@
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: monospace;
     width: 100%; /* Full width of the viewport */
-    background-color: white; /* Just for visualization */
+    background-color: black; /* Just for visualization */
     height: 100vh; /* Full height of the viewport */
-    color: black; /* Text color */
+    color: white; /* Text color */
 }
 #HeaderDiv {
     width: 50%;  /* Set a width */

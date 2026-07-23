@@ -1,0 +1,9 @@
+#intro {
+    width: 70%;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.1);
+    margin-top: 1vh;
+    margin-right: auto;
+    padding: 5px;
+    text-align: left;
+}

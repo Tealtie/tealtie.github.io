@@ -27,16 +27,29 @@
             transition: opacity 0.1s linear;
         }
 
+        .filter-definitions {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
         nav {
             position: sticky;
             top: 0;
-            background: #000;
+            background: rgba(10, 14, 16, 0.2);
             padding: 16px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #222;
+            border-bottom: 0;
             z-index: 100;
+            isolation: isolate;
+            -webkit-backdrop-filter: blur(16px) saturate(155%);
+            backdrop-filter: blur(16px) saturate(155%);
+            -webkit-backdrop-filter: url(#liquid-glass) blur(16px) saturate(155%);
+            backdrop-filter: url(#liquid-glass) blur(16px) saturate(155%);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16), inset 0 1px rgba(255, 255, 255, 0.12);
         }
 
         nav h1 {

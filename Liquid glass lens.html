@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid glass lens</title>
+<meta name="claude:search" content="A liquid glass effect built with SVG displacement filters and CSS. Drag a glass lens over colourful lettering and adjust refraction, blur and colour fringing.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#f2f4ff;--ink:#14163a;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f2b;--ink:#eef0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f2b;--ink:#eef0ff;color-scheme:dark}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px Figtree,system-ui,sans-serif;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:340px;overflow:hidden}
+#scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:1vh;font:800 clamp(56px,13vw,170px)/1 Unbounded,sans-serif;white-space:nowrap;user-select:none}
+#scene p:nth-child(1){color:#3d35ff}
+#scene p:nth-child(2){background:repeating-linear-gradient(90deg,#ff3d8b 0 18px,#ffb000 18px 36px);color:#14163a;padding:.1em 0}
+#scene p:nth-child(3){color:#00a88f;margin-left:-.6em}
+#lens{position:absolute;left:0;top:0;width:min(320px,80vw);height:200px;border-radius:64px;cursor:grab;touch-action:none;
+ background:rgba(255,255,255,.08);
+ backdrop-filter:blur(8px) saturate(160%);-webkit-backdrop-filter:blur(8px) saturate(160%);
+ box-shadow:inset 1px 1px 1px rgba(255,255,255,.85),inset -1px -1px 1px rgba(255,255,255,.5),inset 0 0 18px rgba(255,255,255,.25),0 14px 36px rgba(10,10,50,.3)}
+#lens:active{cursor:grabbing}
+#lens:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+form{display:flex;flex-wrap:wrap;gap:12px 28px;padding:16px 20px;align-items:center}
+label{display:flex;align-items:center;gap:8px;font-weight:600}
+input{accent-color:#3d35ff;width:130px}
+#note{flex-basis:100%;opacity:.75}
+</style>
+</head>
+<body>
+<main id="stage">
+ <div id="scene" aria-hidden="true"><p>REFRACTION</p><p>LIQUID GLASS</p><p>DISPLACEMENT</p></div>
+ <div id="lens" tabindex="0" aria-label="Glass lens. Drag it or use the arrow keys."></div>
+</main>
+<form>
+ <label>Refraction <input id="s" type="range" min="0" max="150" value="80"></label>
+ <label>Blur <input id="b" type="range" min="0" max="12" step=".5" value="1"></label>
+ <label>Colour fringe <input id="c" type="range" min="0" max="20" value="8"></label>
+ <p id="note">Drag the lens, or focus it and use the arrow keys.</p>
+</form>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="glass" x="0" y="0" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+  <feImage id="map" x="0" y="0" result="map" preserveAspectRatio="none"/>
+  <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>
+  <feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+  <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>
+  <feColorMatrix values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+  <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>
+  <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bl"/>
+  <feBlend in="r" in2="g" mode="screen"/>
+  <feBlend in2="bl" mode="screen"/>
+ </filter>
+</svg>
+
+<script>
+const $=id=>document.getElementById(id), lens=$('lens'), stage=$('stage');
+const disp=document.querySelectorAll('feDisplacementMap');
+// Only Chromium renders SVG filters inside backdrop-filter
+const refracts=/Chrome\//.test(navigator.userAgent);
+let x,y;
+
+// Red encodes horizontal shift, green vertical; 128 means none
+function makeMap(w,h){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d'), img=g.createImageData(w,h), rad=64, bezel=48;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const px=i+.5-w/2, py=j+.5-h/2;
+    const qx=Math.abs(px)-(w/2-rad), qy=Math.abs(py)-(h/2-rad);
+    const ox=Math.max(qx,0), oy=Math.max(qy,0), len=Math.hypot(ox,oy);
+    const depth=rad-len-Math.min(Math.max(qx,qy),0); // distance from edge
+    let nx=0,ny=0;
+    if(len>0){nx=ox/len;ny=oy/len}else if(qx>qy)nx=1;else ny=1;
+    nx*=Math.sign(px);ny*=Math.sign(py);
+    const t=Math.max(0,1-Math.max(depth,0)/bezel), s=t*t*127;
+    const k=(j*w+i)*4;
+    img.data[k]=128-nx*s;img.data[k+1]=128-ny*s;img.data[k+2]=128;img.data[k+3]=255;
+  }
+  g.putImageData(img,0,0);return cv.toDataURL();
+}
+function size(){
+  const w=lens.offsetWidth,h=lens.offsetHeight;
+  for(const el of [$('glass'),$('map')]){el.setAttribute('width',w);el.setAttribute('height',h)}
+  $('map').setAttribute('href',makeMap(w,h));
+}
+function tune(){
+  const s=+$('s').value,c=+$('c').value;
+  [s+c,s,s-c].forEach((v,i)=>disp[i].setAttribute('scale',v));
+  const f=refracts?`url(#glass) blur(${$('b').value}px) saturate(150%)`:`blur(${$('b').value}px) saturate(160%)`;
+  lens.style.backdropFilter=lens.style.webkitBackdropFilter=f;
+}
+function move(nx,ny){
+  x=Math.min(Math.max(nx,0),stage.clientWidth-lens.offsetWidth);
+  y=Math.min(Math.max(ny,0),stage.clientHeight-lens.offsetHeight);
+  lens.style.transform=`translate(${x}px,${y}px)`;
+}
+let grab;
+lens.onpointerdown=e=>{grab=[e.clientX-x,e.clientY-y];lens.setPointerCapture(e.pointerId)};
+lens.onpointermove=e=>{if(grab)move(e.clientX-grab[0],e.clientY-grab[1])};
+lens.onpointerup=lens.onpointercancel=()=>grab=null;
+lens.onkeydown=e=>{
+  const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
+  if(d){e.preventDefault();move(x+d[0],y+d[1])}
+};
+document.querySelector('form').oninput=tune;
+if(!refracts){
+  $('s').disabled=$('c').disabled=true;
+  $('note').textContent='This browser shows frosted glass only. Open the page in Chrome or Edge to see refraction.';
+}
+size();tune();
+move((stage.clientWidth-lens.offsetWidth)/2,(stage.clientHeight-lens.offsetHeight)/2);
+onresize=()=>{size();move(x,y)};
+</script>
+</body>
+</html>

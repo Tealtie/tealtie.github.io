@@ -11,9 +11,9 @@
 <body>
 
     <svg aria-hidden="true" focusable="false" class="filter-definitions">
-        <filter id="liquid-glass" x="-15%" y="-15%" width="130%" height="130%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="2" seed="8" result="ripple" />
-            <feDisplacementMap in="SourceGraphic" in2="ripple" scale="14" xChannelSelector="R" yChannelSelector="G" />
+        <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feImage id="nav-glass-map" result="map" preserveAspectRatio="none" />
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="36" xChannelSelector="R" yChannelSelector="G" />
         </filter>
     </svg>
 
@@ -63,23 +63,7 @@
         © 2026 Tealtie · <a href="/credits">Credits</a>
     </footer>
 
-    <script>
-        const gradient = document.querySelector(".scroll-gradient");
-        const hero = document.querySelector("#hero");
-
-        window.addEventListener("scroll", () => {
-            const scrollY = window.scrollY;
-            const maxScroll = window.innerHeight * 1.2;
-
-            let progress = scrollY / maxScroll;
-            progress = Math.min(Math.max(progress, 0), 1);
-
-            gradient.style.opacity = progress;
-
-            const heroBgOpacity = 1 - progress * 2;
-            hero.style.backgroundColor = `rgba(0, 0, 0, ${heroBgOpacity})`;
-        });
-    </script>
+    <script src="index.js"></script>
 
 </body>
 </html>
